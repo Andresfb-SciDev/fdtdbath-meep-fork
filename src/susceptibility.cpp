@@ -1480,7 +1480,11 @@ void mxl_socket_susceptibility::update_P(realnum *W[NUM_FIELD_COMPONENTS][2],
       size_t idx = d->active_indices[isite];
       for (int axis = 0; axis < 3; ++axis) {
         component c = comps[axis];
-        d->efields_au[3 * imol + axis] = W[c][cmp] ? efield_factor * W[c][cmp][idx] : 0.0;
+        double field_au = W[c][cmp] ? efield_factor * W[c][cmp][idx] : 0.0;
+        direction dc = component_direction(c);
+        const realnum *s = sigma[c][dc];
+        field_au *= s ? s[idx] : 0.0;
+        d->efields_au[3 * imol + axis] = field_au;
       }
     }
   }
